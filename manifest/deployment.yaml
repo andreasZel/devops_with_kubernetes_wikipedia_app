@@ -16,7 +16,7 @@ spec:
       # Init container to fetch the Kubernetes Wikipedia page
       initContainers:
       - name: fetch-kubernetes-page
-        image: zelhs/wikipedia_kubernetes_page
+        image: zelhs/wikipedia_kubernetes_page:1.2
         imagePullPolicy: IfNotPresent
         volumeMounts:
         - name: shared-storage
@@ -44,7 +44,7 @@ spec:
 
       # Sidecar container for fetching random Wikipedia pages
       - name: random-page-fetcher
-        image: zelhs/wikipedia_random_page
+        image: zelhs/wikipedia_random_page:1.2
         imagePullPolicy: IfNotPresent
         volumeMounts:
         - name: shared-storage
