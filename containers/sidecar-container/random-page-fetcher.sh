@@ -20,16 +20,14 @@ while true; do
   
   echo "Got random page: $RANDOM_PAGE"
   
-  # Extract page name from URL and sanitize it
-  PAGE_NAME=$(echo $RANDOM_PAGE | sed 's|.*/wiki/||g' | sed 's|[^a-zA-Z0-9_-]|_|g')
+  # Save as index.html to replace the current content
+  echo "Saving as: index.html"
+  curl -s "$RANDOM_PAGE" -o "/var/www/html/index.html"
   
-  echo "Saving as: $PAGE_NAME.html"
-  curl -s "$RANDOM_PAGE" -o "/var/www/html/${PAGE_NAME}.html"
-  
-  if [ -f "/var/www/html/${PAGE_NAME}.html" ]; then
-    SIZE=$(ls -lh "/var/www/html/${PAGE_NAME}.html" | awk '{print $5}')
-    echo "Successfully saved page: $PAGE_NAME.html (Size: $SIZE)"
+  if [ -f "/var/www/html/index.html" ]; then
+    SIZE=$(ls -lh "/var/www/html/index.html" | awk '{print $5}')
+    echo "Successfully saved page: index.html (Size: $SIZE)"
   else
-    echo "Failed to save page: $PAGE_NAME.html"
+    echo "Failed to save page"
   fi
 done
