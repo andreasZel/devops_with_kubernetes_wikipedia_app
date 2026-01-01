@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wikipedia-app
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wikipedia-app
+  template:
+    metadata:
+      labels:
+        app: wikipedia-app
+    spec:
+      # Init container to fetch the Kubernetes Wikipedia page
+      initContainers:
+      - name: fetch-kubernetes-page
+        image: wikipedia-app-init:latest
+        imagePullPolicy: IfNotPresent
+        volumeMounts:
+        - name: shared-storage
+          mountPath: /var/www/html
+
+      containers:
+      # Main nginx container
+      - name: nginx
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: shared-storage
+          mountPath: /usr/share/nginx/html
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+
+      # Sidecar container for fetching random Wikipedia pages
+      - name: random-page-fetcher
+        image: wikipedia-app-sidecar:latest
+        imagePullPolicy: IfNotPresent
+        volumeMounts:
+        - name: shared-storage
+          mountPath: /var/www/html
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+
+      # Shared volume
+      volumes:
+      - name: shared-storage
+        emptyDir: {}
