@@ -1,18 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
-metadata:
-  name: wikipedia-app
-  namespace: default
-
 resources:
+  - nginx-config.yaml
   - wikipediaNodePort.yaml
   - deployment.yaml
-
-commonLabels:
-  app: wikipedia-app
-  managed-by: kustomize
-
-commonAnnotations:
-  description: "Kubernetes Wikipedia Page Serving Application"
-  version: "1.0"

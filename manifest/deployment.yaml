@@ -16,7 +16,7 @@ spec:
       # Init container to fetch the Kubernetes Wikipedia page
       initContainers:
       - name: fetch-kubernetes-page
-        image: wikipedia-app-init:latest
+        image: zelhs/wikipedia_kubernetes_page
         imagePullPolicy: IfNotPresent
         volumeMounts:
         - name: shared-storage
@@ -31,6 +31,9 @@ spec:
         volumeMounts:
         - name: shared-storage
           mountPath: /usr/share/nginx/html
+        - name: nginx-config
+          mountPath: /etc/nginx/nginx.conf
+          subPath: nginx.conf
         resources:
           requests:
             memory: "64Mi"
@@ -41,7 +44,7 @@ spec:
 
       # Sidecar container for fetching random Wikipedia pages
       - name: random-page-fetcher
-        image: wikipedia-app-sidecar:latest
+        image: zelhs/wikipedia_random_page
         imagePullPolicy: IfNotPresent
         volumeMounts:
         - name: shared-storage
@@ -58,3 +61,6 @@ spec:
       volumes:
       - name: shared-storage
         emptyDir: {}
+      - name: nginx-config
+        configMap:
+          name: nginx-config
